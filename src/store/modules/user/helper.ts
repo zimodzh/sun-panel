@@ -1,11 +1,6 @@
-import { ss } from '@/utils/storage'
-// import userDefaultAvatar from '@/assets/userDefaultAvatar.png'
-
-const LOCAL_NAME = 'userStorage'
+import { createStoreStorage } from '@/utils/storage'
 
 export interface UserInfo extends User.Info {
-  // name: string
-  // description: string
 }
 
 export interface UserState {
@@ -15,17 +10,12 @@ export interface UserState {
 export function defaultSetting(): UserState {
   return {
     userInfo: {
-      // headImage: userDefaultAvatar,
       name: '-- --',
     },
   }
 }
 
-export function getLocalState(): UserState {
-  const localSetting: UserState | undefined = ss.get(LOCAL_NAME)
-  return { ...defaultSetting(), ...localSetting }
-}
+const storage = createStoreStorage<UserState>('userStorage', defaultSetting)
 
-export function setLocalState(setting: UserState): void {
-  ss.set(LOCAL_NAME, setting)
-}
+export const getLocalState = storage.get
+export const setLocalState = storage.set

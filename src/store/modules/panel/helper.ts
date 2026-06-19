@@ -1,7 +1,6 @@
-import { ss } from '@/utils/storage'
+import { createStoreStorage } from '@/utils/storage'
 import { PanelPanelConfigStyleEnum, PanelStateNetworkModeEnum } from '@/enums'
 import defaultBackground from '@/assets/defaultBackground.webp'
-const LOCAL_NAME = 'panelStorage'
 
 const defaultFooterHtml = '<div class="flex justify-center text-slate-300" style="margin-top:100px">Powered By <a href="https://github.com/hslr-s/sun-panel" target="_blank" class="ml-[5px]">Sun-Panel</a></div>'
 
@@ -42,15 +41,8 @@ export function defaultState(): Panel.State {
   }
 }
 
-export function getLocalState(): Panel.State {
-  const localState = ss.get(LOCAL_NAME)
-  return { ...defaultState(), ...localState }
-}
+const storage = createStoreStorage<Panel.State>('panelStorage', defaultState)
 
-export function setLocalState(state: Panel.State) {
-  ss.set(LOCAL_NAME, state)
-}
-
-export function removeLocalState() {
-  ss.remove(LOCAL_NAME)
-}
+export const getLocalState = storage.get
+export const setLocalState = storage.set
+export const removeLocalState = storage.remove

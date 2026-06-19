@@ -1,33 +1,13 @@
 import type { AuthState } from './index'
-import { ss } from '@/utils/storage'
+import { createStoreStorage } from '@/utils/storage'
+import { VisitMode } from '@/enums/auth'
 
-const LOCAL_NAME = 'AUTH_TOKEN'
+const storage = createStoreStorage<AuthState>('AUTH_TOKEN', () => ({
+  token: null,
+  userInfo: null,
+  visitMode: VisitMode.VISIT_MODE_LOGIN,
+}))
 
-// export function getToken() {
-//   return ss.get(LOCAL_NAME)
-// }
-
-// export function setToken(token: string) {
-//   return ss.set(LOCAL_NAME, token)
-// }
-
-// export function setUserInfo(userInfo: User.Info) {
-//   return ss.set(LOCAL_NAME, userInfo)
-// }
-
-// export function getUserInfo() {
-//   return ss.get(LOCAL_NAME)
-// }
-
-export function setStorage(state: AuthState) {
-  return ss.set(LOCAL_NAME, state)
-}
-
-export function getStorage() {
-  return ss.get(LOCAL_NAME)
-}
-
-export function removeToken() {
-  // ss.clear()
-  return ss.remove(LOCAL_NAME)
-}
+export const setStorage = storage.set
+export const getStorage = storage.get
+export const removeToken = storage.remove

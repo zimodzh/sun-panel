@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
 import GenericProgress from '../components/GenericProgress/index.vue'
 import { correctionNumber, correctionNumberByCardStyle } from './common'
 import { getCpuState } from '@/api/system/systemMonitor'
 import type { PanelPanelConfigStyleEnum } from '@/enums'
+import { usePollingData } from '@/hooks/usePollingData'
 
 interface Prop {
   cardTypeStyle: PanelPanelConfigStyleEnum
@@ -14,30 +14,10 @@ interface Prop {
 }
 
 const props = defineProps<Prop>()
-let timer: NodeJS.Timer
-const cpuState = ref<SystemMonitor.CPUInfo | null>(null)
-
-async function getData() {
-  try {
-    const { data, code } = await getCpuState<SystemMonitor.CPUInfo>()
-    if (code === 0)
-      cpuState.value = data
-  }
-  catch (error) {
-
-  }
-}
-
-onMounted(() => {
-  getData()
-  timer = setInterval(() => {
-    getData()
-  }, (!props.refreshInterval || props.refreshInterval <= 2000) ? 2000 : props.refreshInterval)
-})
-
-onUnmounted(() => {
-  clearInterval(timer)
-})
+const cpuState = usePollingData<SystemMonitor.CPUInfo>(
+  () => getCpuState<SystemMonitor.CPUInfo>(),
+  props.refreshInterval,
+)
 </script>
 
 <template>
