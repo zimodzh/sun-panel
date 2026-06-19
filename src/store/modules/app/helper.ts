@@ -1,6 +1,4 @@
-import { ss } from '@/utils/storage'
-
-const LOCAL_NAME = 'appSetting'
+import { createStoreStorage } from '@/utils/storage'
 
 export type Theme = 'light' | 'dark' | 'auto'
 
@@ -21,15 +19,8 @@ export function defaultSetting(): AppState {
   return { siderCollapsed: false, theme: 'auto', language }
 }
 
-export function getLocalSetting(): AppState {
-  const localSetting: AppState | undefined = ss.get(LOCAL_NAME)
-  return { ...defaultSetting(), ...localSetting }
-}
+const storage = createStoreStorage<AppState>('appSetting', defaultSetting)
 
-export function setLocalSetting(setting: AppState): void {
-  ss.set(LOCAL_NAME, setting)
-}
-
-export function removeLocalState() {
-  ss.remove(LOCAL_NAME)
-}
+export const getLocalSetting = storage.get
+export const setLocalSetting = storage.set
+export const removeLocalState = storage.remove

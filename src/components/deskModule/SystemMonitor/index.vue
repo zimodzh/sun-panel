@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import { NButton, NDropdown, useDialog, useMessage } from 'naive-ui'
 import AppIconSystemMonitor from './AppIconSystemMonitor/index.vue'
@@ -10,6 +10,7 @@ import { usePanelState } from '@/store'
 import { PanelPanelConfigStyleEnum } from '@/enums'
 import { SvgIcon } from '@/components/common'
 import { t } from '@/locales'
+import { useContextMenu } from '@/hooks/useContextMenu'
 
 interface MonitorGroup extends Panel.ItemIconGroup {
   sortStatus?: boolean
@@ -26,9 +27,7 @@ const panelState = usePanelState()
 const dialog = useDialog()
 const ms = useMessage()
 
-const dropdownMenuX = ref(0)
-const dropdownMenuY = ref(0)
-const dropdownShow = ref(false)
+const { dropdownMenuX, dropdownMenuY, dropdownShow, showMenu, hideMenu } = useContextMenu()
 const currentRightSelectIndex = ref<number | null>(null)
 
 const monitorGroup = ref<MonitorGroup>({
@@ -109,16 +108,10 @@ async function handleSaveSort() {
 }
 
 function handleContextMenu(e: MouseEvent, index: number | null, item: MonitorData) {
-  if (index !== null) {
-    e.preventDefault()
+  if (index !== null)
     currentRightSelectIndex.value = index
-  }
 
-  nextTick().then(() => {
-    dropdownShow.value = true
-    dropdownMenuX.value = e.clientX
-    dropdownMenuY.value = e.clientY
-  })
+  showMenu(e)
 }
 
 function getDropdownMenuOptions() {
@@ -130,11 +123,6 @@ function getDropdownMenuOptions() {
   ]
 
   return dropdownMenuOptions
-}
-
-function onClickoutside() {
-  // message.info('clickoutside')
-  dropdownShow.value = false
 }
 
 async function deleteOneByIndex(index: number) {
@@ -268,39 +256,7 @@ function handleRightMenuSelect(key: string | number) {
 
     <NDropdown
       placement="bottom-start" trigger="manual" :x="dropdownMenuX" :y="dropdownMenuY"
-      :options="getDropdownMenuOptions()" :show="dropdownShow" :on-clickoutside="onClickoutside" @select="handleRightMenuSelect"
+      :options="getDropdownMenuOptions()" :show="dropdownShow" :on-clickoutside="hideMenu" @select="handleRightMenuSelect"
     />
   </div>
 </template>
-
-<style scoped>
-.text-shadow {
-  text-shadow: 2px 2px 50px rgb(0, 0, 0);
-}
-
-.app-icon-text-shadow {
-  text-shadow: 2px 2px 5px rgb(0, 0, 0);
-}
-
-.icon-info-box {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 18px;
-
-}
-
-.icon-small-box {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
-  gap: 18px;
-
-}
-
-@media (max-width: 500px) {
-  .icon-info-box{
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  }
-}
-</style>

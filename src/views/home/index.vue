@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { VueDraggable } from 'vue-draggable-plus'
 import { NBackTop, NButton, NButtonGroup, NDropdown, NModal, NSkeleton, NSpin, useDialog, useMessage } from 'naive-ui'
-import { nextTick, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { AppIcon, AppStarter, EditItem } from './components'
 import { Clock, SearchBox, SystemMonitor } from '@/components/deskModule'
 import { SvgIcon } from '@/components/common'
@@ -14,6 +14,7 @@ import { PanelPanelConfigStyleEnum, PanelStateNetworkModeEnum } from '@/enums'
 import { VisitMode } from '@/enums/auth'
 import { router } from '@/router'
 import { t } from '@/locales'
+import { useContextMenu } from '@/hooks/useContextMenu'
 
 interface ItemGroup extends Panel.ItemIconGroup {
   sortStatus?: boolean
@@ -37,9 +38,7 @@ const windowTitle = ref<string>('')
 const windowIframeRef = ref(null)
 const windowIframeIsLoad = ref<boolean>(false)
 
-const dropdownMenuX = ref(0)
-const dropdownMenuY = ref(0)
-const dropdownShow = ref(false)
+const { dropdownMenuX, dropdownMenuY, dropdownShow, showMenu, hideMenu } = useContextMenu()
 const currentRightSelectItem = ref<Panel.ItemInfo | null>(null)
 const currentAddItenIconGroupId = ref<number | undefined>()
 
@@ -162,19 +161,8 @@ function handleContextMenu(e: MouseEvent, itemGroupIndex: number, item: Panel.It
   if (items.value[itemGroupIndex] && items.value[itemGroupIndex].sortStatus)
     return
 
-  e.preventDefault()
   currentRightSelectItem.value = item
-  dropdownShow.value = false
-  nextTick().then(() => {
-    dropdownShow.value = true
-    dropdownMenuX.value = e.clientX
-    dropdownMenuY.value = e.clientY
-  })
-}
-
-function onClickoutside() {
-  // message.info('clickoutside')
-  dropdownShow.value = false
+  showMenu(e)
 }
 
 function handleEditSuccess(item: Panel.ItemInfo) {
@@ -499,7 +487,7 @@ function handleAddItem(itemIconGroupId?: number) {
     <!-- 右键菜单 -->
     <NDropdown
       placement="bottom-start" trigger="manual" :x="dropdownMenuX" :y="dropdownMenuY"
-      :options="getDropdownMenuOptions()" :show="dropdownShow" :on-clickoutside="onClickoutside" @select="handleRightMenuSelect"
+      :options="getDropdownMenuOptions()" :show="dropdownShow" :on-clickoutside="hideMenu" @select="handleRightMenuSelect"
     />
 
     <!-- 悬浮按钮 -->
@@ -619,14 +607,6 @@ html {
   transform: scale(1.05);
 }
 
-.text-shadow {
-  text-shadow: 2px 2px 50px rgb(0, 0, 0);
-}
-
-.app-icon-text-shadow {
-  text-shadow: 2px 2px 5px rgb(0, 0, 0);
-}
-
 .fixed-element {
   position: fixed;
   /* 将元素固定在屏幕上 */
@@ -634,27 +614,5 @@ html {
   /* 距离屏幕顶部的距离 */
   bottom: 50px;
   /* 距离屏幕左侧的距离 */
-}
-
-.icon-info-box {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 18px;
-
-}
-
-.icon-small-box {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
-  gap: 18px;
-
-}
-
-@media (max-width: 500px) {
-  .icon-info-box{
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  }
 }
 </style>
